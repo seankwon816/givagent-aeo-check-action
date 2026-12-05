@@ -1,0 +1,67 @@
+name: "GivAgent AEO Check"
+description: "Audit a domain for AI agent readiness (llms.txt, Markdown negotiation, MCP discovery, robots policy) with optional SARIF 2.1.0 and sticky PR reports."
+author: "SJK Systems"
+branding:
+  icon: "check-circle"
+  color: "blue"
+
+inputs:
+  domain:
+    description: "Bare domain or official docs subdomain (docs., developers., developer., api.) to audit, e.g. resend.com or docs.stripe.com."
+    required: true
+  min_score:
+    description: "Minimum AEO score (0-100) required to pass. Set to 0 for report-only mode."
+    required: false
+    default: "0"
+  fail_on_config_error:
+    description: "Fail the workflow when GivAgent rejects the domain with HTTP 400/403 (e.g. disallowed subdomain or shared hosting domain)."
+    required: false
+    default: "true"
+  sarif_file:
+    description: "Optional path to write a GitHub Code Scanning SARIF 2.1.0 file (e.g. givagent-aeo.sarif)."
+    required: false
+    default: ""
+  target_file:
+    description: "Optional relative repository file path used as SARIF artifactLocation.uri. Auto-detected if omitted."
+    required: false
+    default: ""
+  post_pr_comment:
+    description: "Post or update a single sticky PR comment with the AEO audit summary. Disabled by default to keep permissions minimal."
+    required: false
+    default: "false"
+  github_token:
+    description: "GitHub token used only when post_pr_comment is true (e.g. secrets.GITHUB_TOKEN or github.token)."
+    required: false
+    default: ""
+  api_base_url:
+    description: "GivAgent API base URL."
+    required: false
+    default: "https://givagent.io"
+  timeout_ms:
+    description: "HTTP request timeout in milliseconds (1000-30000)."
+    required: false
+    default: "10000"
+
+outputs:
+  score:
+    description: "AEO score from 0 to 100 (empty on transient soft-warn)."
+  grade:
+    description: "AEO letter grade: A+, A, B, C, D, or F (empty on transient soft-warn)."
+  domain:
+    description: "Normalized domain returned by GivAgent."
+  passed:
+    description: "Whether the AEO check passed (true or false)."
+  soft_warn:
+    description: "Whether the run soft-warned due to transient HTTP 429, 5xx, or network/timeout error (true or false)."
+  badge_url:
+    description: "Live GivAgent AEO SVG badge URL for the audited domain."
+  audit_markdown_url:
+    description: "Full Markdown audit report URL on GivAgent."
+  sarif_file:
+    description: "Path to the written SARIF 2.1.0 file, if enabled."
+  report_json:
+    description: "Compact JSON summary of the AEO audit report."
+
+runs:
+  using: "node20"
+  main: "index.mjs"
